@@ -8,7 +8,7 @@ import androidx.annotation.Nullable;
 
 public class DbHelper extends SQLiteOpenHelper {
 
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
     private static final String DATABASE_NOMBRE = "Diccionario.db";
     public static final String TABLE_PALABRAS = "t_palabras";
 
@@ -22,17 +22,19 @@ public class DbHelper extends SQLiteOpenHelper {
         SQLiteDatabase.execSQL("CREATE TABLE " + TABLE_PALABRAS + "(" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "palabra TEXT NOT NULL," +
-                "definicion TEXT NOT NULL)");
+                "definicion TEXT NOT NULL," +
+                "latitud REAL," +
+                "longitud REAL)");
     }
 
 
-    // Se ejecuta cuando cambie la version de la Base de Datos, lo que va a hacer es borras la base que tenia y volver a hacerla
+    // Se ejecuta cuando cambie la version de la Base de Datos.
+    // Version 2: se agregan las columnas de ubicacion GPS sin borrar las palabras que ya existian
     @Override
     public void onUpgrade(SQLiteDatabase SQLiteDatabase, int oldVersion, int newVersion) {
-        SQLiteDatabase.execSQL("DROP TABLE " + TABLE_PALABRAS);
-        onCreate(SQLiteDatabase);
-
-
-
+        if (oldVersion < 2) {
+            SQLiteDatabase.execSQL("ALTER TABLE " + TABLE_PALABRAS + " ADD COLUMN latitud REAL");
+            SQLiteDatabase.execSQL("ALTER TABLE " + TABLE_PALABRAS + " ADD COLUMN longitud REAL");
+        }
     }
 }
