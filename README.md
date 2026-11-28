@@ -59,6 +59,12 @@ app/src/main/java/com/example/myapplication/
 * **Componentes de interfaz:** `ConstraintLayout`, `RelativeLayout`, `RecyclerView`, `SearchView`, `FloatingActionButton`
 * **Recursos del dispositivo:** `LocationManager` (GPS), `SensorManager` (sensor de luz), `AppCompatDelegate` (modo oscuro), `MediaPlayer` (audio), Intent `geo:` (mapas)
 
+## Documentación
+
+* `docs/modelo_bd.sql`: script de creación de la tabla `t_palabras` (versión 2).
+* `docs/diagrama_bd.png`: diagrama del modelo de base de datos.
+* `docs/prototipos.png`: prototipo de baja fidelidad de las pantallas y su navegación.
+
 ## Cómo ejecutar el proyecto
 
 1. Clona este repositorio en tu computadora:
