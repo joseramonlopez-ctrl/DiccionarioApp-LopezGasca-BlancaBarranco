@@ -32,7 +32,7 @@ public class listaPalabrasAdapter extends RecyclerView.Adapter<listaPalabrasAdap
     @NonNull
     @Override
     public PalabraViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.lista_item_palabra, null, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.lista_item_palabra, parent, false);
         return new PalabraViewHolder(view);
     }
 
@@ -40,7 +40,7 @@ public class listaPalabrasAdapter extends RecyclerView.Adapter<listaPalabrasAdap
     public void onBindViewHolder(@NonNull PalabraViewHolder holder, int position) {
         holder.viewPalabra.setText(listaPalabras.get(position).getPalabra());
         Palabras palabraActual = listaPalabras.get(position);
-        holder.viewDefinicion.setText("Definicion: " + palabraActual.getDefinicion());
+        holder.viewDefinicion.setText("Definición: " + palabraActual.getDefinicion());
     }
 
     public void filtrado(String txtBuscar) {
@@ -76,9 +76,13 @@ public class listaPalabrasAdapter extends RecyclerView.Adapter<listaPalabrasAdap
             itemView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
+                    int posicion = getAdapterPosition();
+                    if (posicion == RecyclerView.NO_POSITION) {
+                        return;
+                    }
                     Context context = view.getContext();
                     Intent intent = new Intent(context, VerActivity.class);
-                    intent.putExtra("ID", listaPalabras.get(getAdapterPosition()).getId());
+                    intent.putExtra("ID", listaPalabras.get(posicion).getId());
                     context.startActivity(intent);
                 }
             });

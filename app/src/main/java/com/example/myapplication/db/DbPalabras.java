@@ -73,7 +73,7 @@ public class DbPalabras extends DbHelper{
         Palabras palabra = null;
         Cursor cursorPalabras = null;
 
-        cursorPalabras = db.rawQuery("SELECT * FROM " + TABLE_PALABRAS, null);
+        cursorPalabras = db.rawQuery("SELECT * FROM " + TABLE_PALABRAS + " ORDER BY palabra COLLATE NOCASE", null);
 
         if(cursorPalabras.moveToFirst()){
             do{
@@ -98,7 +98,8 @@ public class DbPalabras extends DbHelper{
         Palabras palabra = null;
         Cursor cursorPalabras;
 
-        cursorPalabras = db.rawQuery("SELECT * FROM " + TABLE_PALABRAS + " WHERE id = " + id + " LIMIT 1", null);
+        String[] args = {String.valueOf(id)};
+        cursorPalabras = db.rawQuery("SELECT * FROM " + TABLE_PALABRAS + " WHERE id = ? LIMIT 1", args);
 
         if(cursorPalabras.moveToFirst()){
             palabra = new Palabras();
@@ -124,9 +125,12 @@ public class DbPalabras extends DbHelper{
         SQLiteDatabase db = dbHelper.getWritableDatabase();
 
         try {
-            //Esta funcion va a insertar el registro a nuestra tabla, y nos va a regresar la id
-            db.execSQL("UPDATE " + TABLE_PALABRAS + " SET palabra = '"+palabra+"', definicion = '"+definicion+"' WHERE id = '"+id+"' ");
-            correcto = true;
+            // Se usan ContentValues y "id=?" para que textos con apostrofo (') no rompan la consulta
+            ContentValues values = new ContentValues();
+            values.put("palabra", palabra);
+            values.put("definicion", definicion);
+            String[] args = {String.valueOf(id)};
+            correcto = db.update(TABLE_PALABRAS, values, "id=?", args) > 0;
         }catch (Exception ex){
             ex.toString();
             correcto = false;
@@ -143,9 +147,9 @@ public class DbPalabras extends DbHelper{
         SQLiteDatabase db = dbHelper.getWritableDatabase();
 
         try {
-            //Esta funcion va a insertar el registro a nuestra tabla, y nos va a regresar la id
-            db.execSQL("DELETE FROM " + TABLE_PALABRAS + " WHERE id = '"+ id +"' ");
-            correcto = true;
+            // Igual que en el proyecto Database: delete con "id=?" y arreglo de argumentos
+            String[] args = {String.valueOf(id)};
+            correcto = db.delete(TABLE_PALABRAS, "id=?", args) > 0;
         }catch (Exception ex){
             ex.toString();
             correcto = false;

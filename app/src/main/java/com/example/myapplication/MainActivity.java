@@ -89,6 +89,7 @@ public class MainActivity extends AppCompatActivity implements SearchView.OnQuer
     @Override
     protected void onResume() {
         super.onResume();
+        cargarLista();
         if (sensorLuz != null) {
             sensorManager.registerListener(this, sensorLuz, SensorManager.SENSOR_DELAY_NORMAL);
         }
@@ -129,6 +130,18 @@ public class MainActivity extends AppCompatActivity implements SearchView.OnQuer
 
     @Override
     public void onAccuracyChanged(Sensor sensor, int accuracy) {
+    }
+
+    // Vuelve a leer las palabras de la base (despues de agregar, editar o borrar) y conserva la busqueda
+    private void cargarLista(){
+        DbPalabras dbPalabras = new DbPalabras(MainActivity.this);
+        adapter = new listaPalabrasAdapter(dbPalabras.mostrarPalabras());
+        listaPalabras.setAdapter(adapter);
+
+        String busqueda = txtBuscar.getQuery().toString();
+        if (!busqueda.isEmpty()) {
+            adapter.filtrado(busqueda);
+        }
     }
 
     public boolean onCreateOptionsMenu(Menu menu){

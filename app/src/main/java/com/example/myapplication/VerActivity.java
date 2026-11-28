@@ -41,28 +41,21 @@ public class VerActivity extends AppCompatActivity {
         txtUbicacion = findViewById(R.id.txtUbicacion);
 
 
-        if (savedInstanceState == null){
-            Bundle extras = getIntent().getExtras();
-            if (extras == null){
-                id = Integer.parseInt(null);
-            }else {
-                id = extras.getInt("ID");
-            }
-        } else {
-            id = (int) savedInstanceState.getSerializable("ID");
+        // El id siempre viene en el Intent que abrio esta pantalla.
+        // Asi tambien funciona cuando Android recrea la pantalla (al girar el celular o al cambiar a modo oscuro)
+        Bundle extras = getIntent().getExtras();
+        if (extras == null || !extras.containsKey("ID")){
+            Toast.makeText(this, "No se encontró la palabra", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
         }
+        id = extras.getInt("ID");
 
         DbPalabras dbPalabras = new DbPalabras( VerActivity.this);
-        palabra = dbPalabras.verPalabras(id);
 
-        if (palabra != null){
-            txtPalabra.setText(palabra.getPalabra());
-            txtDefinicion.setText(palabra.getDefinicion());
-            btnGuarda.setVisibility(View.INVISIBLE);
-            txtPalabra.setInputType(InputType.TYPE_NULL);
-            txtDefinicion.setInputType(InputType.TYPE_NULL);
-            mostrarUbicacion();
-        }
+        btnGuarda.setVisibility(View.INVISIBLE);
+        txtPalabra.setInputType(InputType.TYPE_NULL);
+        txtDefinicion.setInputType(InputType.TYPE_NULL);
 
         btnEditar.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -77,10 +70,11 @@ public class VerActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 AlertDialog.Builder builder = new AlertDialog.Builder(VerActivity.this);
-                builder.setMessage("Deseas eliminar esta Palabra?").setPositiveButton("SI", new DialogInterface.OnClickListener() {
+                builder.setMessage("¿Deseas eliminar esta palabra?").setPositiveButton("SÍ", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int i) {
                         if(dbPalabras.borrarPalabras(id)){
+                            Toast.makeText(VerActivity.this, "Palabra eliminada", Toast.LENGTH_SHORT).show();
                             lista();
                         }
                     }
@@ -125,8 +119,29 @@ public class VerActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Se vuelve a leer de la base para mostrar los cambios hechos en editarActivity
+        cargarPalabra();
+    }
+
+    private void cargarPalabra(){
+        DbPalabras dbPalabras = new DbPalabras(VerActivity.this);
+        palabra = dbPalabras.verPalabras(id);
+
+        if (palabra != null){
+            txtPalabra.setText(palabra.getPalabra());
+            txtDefinicion.setText(palabra.getDefinicion());
+            mostrarUbicacion();
+        } else {
+            // La palabra ya no existe (por ejemplo, se borro)
+            finish();
+        }
+    }
+
+    // Regresa a la lista que ya estaba abierta en lugar de abrir otra encima
     private void lista(){
-        Intent intent = new Intent(this, MainActivity.class);
-        startActivity(intent);
+        finish();
     }
 }

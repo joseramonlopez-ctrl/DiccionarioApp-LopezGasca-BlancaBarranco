@@ -73,8 +73,21 @@ public class MainActivity2 extends AppCompatActivity {
         btnGuardar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                String textoPalabra = txtPalabra.getText().toString().trim();
+                String textoDefinicion = txtDefinicion.getText().toString().trim();
+
+                // Validacion de campos obligatorios
+                if (textoPalabra.isEmpty()) {
+                    txtPalabra.setError("La palabra es obligatoria");
+                    return;
+                }
+                if (textoDefinicion.isEmpty()) {
+                    txtDefinicion.setError("La definición es obligatoria");
+                    return;
+                }
+
                 DbPalabras dbPalabras = new DbPalabras(MainActivity2.this);
-                long id = dbPalabras.insertarPalabras(txtPalabra.getText().toString(), txtDefinicion.getText().toString(), latitud, longitud);
+                long id = dbPalabras.insertarPalabras(textoPalabra, textoDefinicion, latitud, longitud);
 
                 if(id > 0){
                     Toast.makeText(MainActivity2.this, "Palabra Nueva Guardada", Toast.LENGTH_LONG).show();
